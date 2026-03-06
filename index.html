@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Universidade Corporativa | Suprimentos Senac Minas 2026</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* FONTE DISLEXIA */
+        @font-face {
+            font-family: 'OpenDyslexic';
+            src: url('https://dyslexicfonts.com/fonts/OpenDyslexic-Regular.woff') format('woff');
+        }
+
+        :root {
+            --primary: #004587; 
+            --secondary: #F68D2E; 
+            --accent: #00A1E4;
+            --success: #27ae60;
+            --bg: #f0f4f8;
+            --white: #ffffff;
+            --text: #2c3e50;
+            --shadow: 0 10px 30px rgba(0,0,0,0.08);
+            --font-size-base: 16px;
+        }
+
+        /* TEMA ALTO CONTRASTE */
+        body.high-contrast {
+            --primary: #ffff00;
+            --secondary: #00ffcc;
+            --bg: #000000;
+            --white: #1a1a1a;
+            --text: #ffffff;
+        }
+        body.high-contrast header, body.high-contrast .module-card, body.high-contrast .modal-content, body.high-contrast .tool-card {
+            border: 1px solid #ffff00;
+        }
+
+        body.dyslexia-font, body.dyslexia-font * {
+            font-family: 'OpenDyslexic', 'Comic Sans MS', sans-serif !important;
+        }
+
+        * { box-sizing: border-box; outline: none; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            overflow-x: hidden;
+            font-size: var(--font-size-base);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* --- BARRA DE ACESSIBILIDADE --- */
+        .a11y-bar {
+            background: #2c3e50;
+            color: white;
+            padding: 8px 5%;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 15px;
+            font-size: 0.85rem;
+            flex-wrap: wrap;
+        }
+        .a11y-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .a11y-btn:hover, .a11y-btn.active {
+            background: var(--secondary);
+            border-color: var(--secondary);
+            color: #000;
+        }
+
+        /* --- HEADER --- */
+        header {
+            background: var(--white);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .logo-group { display: flex; align-items: center; gap: 15px; }
+        .logo-group h1 { font-size: 1.2rem; margin: 0; color: var(--primary); border-left: 3px solid var(--secondary); padding-left: 10px; }
+        .nav-tools { display: flex; gap: 15px; align-items: center; flex-wrap: wrap; }
+        .nav-btn { background:none; border:none; cursor:pointer; font-weight:700; color: var(--primary); transition: 0.2s; }
+        .nav-btn:hover { color: var(--secondary); }
+        .btn-admin { background:var(--primary); border:none; padding: 8px 15px; color:white; border-radius:5px; cursor:pointer; font-weight: bold; transition: 0.3s; }
+        .btn-admin:hover { background: #002d58; }
+
+        /* --- LAYOUT PRINCIPAL --- */
+        .main-content { padding: 2rem 5%; max-width: 1400px; margin: 0 auto; flex: 1; width: 100%; }
+
+        /* --- DASHBOARD APRENDIZADO --- */
+        .access-info {
+            background: #e3f2fd;
+            border-left: 5px solid var(--accent);
+            padding: 1.5rem;
+            border-radius: 0 10px 10px 0;
+            margin-bottom: 2rem;
+            color: #004587;
+        }
+        body.high-contrast .access-info { background: #111; color: #fff; border-color: #00ffcc; }
+        .access-info a { color: var(--secondary); font-weight: bold; }
+
+        .dash-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem; flex-wrap: wrap; gap: 15px; }
+        .progress-container { background: #e0e6ed; height: 12px; border-radius: 10px; width: 100%; margin: 1rem 0; overflow: hidden; }
+        .progress-bar { height: 100%; background: linear-gradient(90deg, var(--secondary), #ffb36d); width: 0%; transition: 1s ease; }
+
+        .grid-modules { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2rem; }
+        .module-card { background: var(--white); border-radius: 15px; overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; }
+        .mod-img { height: 120px; background: var(--primary); display: flex; align-items: center; justify-content: center; color: white; font-size: 3rem; position: relative; }
+        .mod-img::after {
+            content: '\f054';
+            position: absolute;
+            bottom: -15px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background: var(--secondary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 4px solid var(--white);
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            font-size: 1rem;
+            color: #fff;
+        }
+        .mod-content { padding: 1.5rem; flex-grow: 1; }
+        .mod-content h3 { margin: 0 0 10px 0; color: var(--primary); font-size: 1.1rem; }
+        .mod-content p { font-size: 0.85rem; color: #666; line-height: 1.4; }
+        body.high-contrast .mod-content p { color: #ccc; }
+
+        .btn-action { background: var(--primary); color: white; border: none; padding: 12px; width: 100%; cursor: pointer; font-weight: 600; transition: 0.3s; border-radius: 5px;}
+        .btn-action:hover { background: var(--secondary); color: #000; }
+
+        /* --- SEÇÕES NOVAS (Orientações e Ferramentas) --- */
+        .text-section { background: var(--white); padding: 2.5rem; border-radius: 15px; box-shadow: var(--shadow); margin-bottom: 2rem; }
+        .text-section h2 { color: var(--primary); margin-top: 0; border-bottom: 2px solid var(--secondary); padding-bottom: 10px; }
+        
+        .tools-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 1.5rem; }
+        .tool-card { background: var(--bg); padding: 2rem; border-radius: 15px; border-left: 5px solid var(--primary); text-align: center; }
+        .tool-card h3 { margin-top: 0; color: var(--primary); }
+        body.high-contrast .tool-card { background: #111; border-color: #ffff00; }
+
+        .btn-calendar { background: #fff; color: #333; border: 1px solid #ddd; padding: 10px 15px; margin: 5px; border-radius: 5px; cursor: pointer; font-weight: 600; transition: 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-calendar:hover { background: #f0f0f0; border-color: #ccc; }
+        .btn-calendar.google { color: #db4437; }
+        .btn-calendar.outlook { color: #0078d4; }
+
+        /* --- POMODORO NA SEÇÃO DE FERRAMENTAS --- */
+        .pomodoro-container { text-align: center; }
+        #timer { font-size: 3rem; font-weight: 700; color: var(--primary); margin: 15px 0; }
+        .pomo-btns button { border: none; background: var(--primary); border-radius: 50%; width: 50px; height: 50px; cursor: pointer; color: white; font-size: 1.2rem; margin: 0 10px; transition: 0.2s; }
+        .pomo-btns button:hover { background: var(--secondary); color: #000;}
+
+        /* --- MODAIS --- */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,69,135,0.7); backdrop-filter: blur(5px); z-index: 1000; align-items: center; justify-content: center; padding: 20px; }
+        .modal-content { background: var(--white); width: 100%; max-width: 900px; max-height: 90vh; border-radius: 20px; padding: 2.5rem; position: relative; overflow-y: auto; }
+        
+        /* Modal Menor para Senha/Report */
+        .modal-small { max-width: 450px; text-align: center; }
+        .modal-small input, .modal-small select { width: 100%; padding: 12px; margin: 15px 0; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; }
+        
+        .course-link {
+            display: block; padding: 10px 15px; background: var(--bg); border: 1px solid #ddd;
+            border-radius: 8px; margin-bottom: 10px; text-decoration: none; color: var(--text);
+            font-weight: 600; transition: 0.2s; border-left: 4px solid var(--secondary);
+        }
+        .course-link:hover { background: #e3f2fd; border-color: var(--primary); }
+        body.high-contrast .course-link { background: #111; color: #fff; border-color: #444; }
+
+        /* Quiz & Practice */
+        .practice-box { background: rgba(246, 141, 46, 0.1); border-left: 5px solid var(--secondary); padding: 1rem; margin: 1rem 0; border-radius: 0 8px 8px 0; }
+        .quiz-option { padding: 12px; border: 1px solid #ddd; border-radius: 8px; margin: 8px 0; cursor: pointer; transition: 0.2s; background: var(--white); }
+        .quiz-option:hover { background: #f9f9f9; border-color: var(--primary); }
+        .quiz-option.selected { background: var(--primary); color: white; border-color: var(--primary); }
+        body.high-contrast .quiz-option { background: #000; color: #fff; border-color: #444; }
+        body.high-contrast .quiz-option.selected { background: #ffff00; color: #000; }
+
+        .hidden { display: none !important; }
+
+        /* --- RODAPÉ --- */
+        footer {
+            background: #002d58;
+            color: #ffffff;
+            text-align: center;
+            padding: 2rem 5%;
+            margin-top: auto;
+        }
+        footer a { color: var(--secondary); text-decoration: none; font-weight: bold; }
+        footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <div class="a11y-bar">
+        <span style="margin-right: auto;"><i class="fas fa-universal-access"></i> Acessibilidade:</span>
+        <button class="a11y-btn" onclick="changeFontSize(1)" title="Aumentar Texto">A+</button>
+        <button class="a11y-btn" onclick="changeFontSize(-1)" title="Diminuir Texto">A-</button>
+        <button class="a11y-btn" id="btnContrast" onclick="toggleContrast()"><i class="fas fa-adjust"></i> Contraste</button>
+        <button class="a11y-btn" id="btnDyslexia" onclick="toggleDyslexia()"><i class="fas fa-font"></i> Dislexia</button>
+        <button class="a11y-btn" id="btnSpeech" onclick="toggleSpeech()"><i class="fas fa-volume-up"></i> Leitura</button>
+    </div>
+
+    <header id="mainHeader">
+        <div class="logo-group">
+            <i class="fas fa-boxes fa-2x" style="color: var(--primary)"></i>
+            <h1>AUXILIARES ADMINISTRATIVOS<br><span style="font-size: 0.7rem; color: #888;">Compras e Estoque | Ciclo 2026</span></h1>
+        </div>
+        <div class="nav-tools">
+            <button class="nav-btn" onclick="showSection('dashboard')"><i class="fas fa-map-signs"></i> Minha Trilha</button>
+            <button class="nav-btn" onclick="showSection('guidelinesSection')"><i class="fas fa-book-open"></i> Orientações</button>
+            <button class="nav-btn" onclick="showSection('toolsSection')"><i class="fas fa-toolbox"></i> Ferramentas</button>
+            <button class="btn-admin" onclick="showReportLogin()"><i class="fas fa-envelope-open-text"></i> Área GSUP (Report)</button>
+        </div>
+    </header>
+
+    <div class="main-content" id="mainWrapper">
+        
+        <section id="dashboard">
+            <div class="dash-header">
+                <div>
+                    <h2 id="trailTitle" style="color: var(--primary); margin:0;">Programa de Desenvolvimento Estratégico</h2>
+                    <p id="trailSubtitle" style="margin:5px 0 0 0;">Carga Horária Total: 30,5 horas | Foco em Excelência Operacional.</p>
+                </div>
+                <div style="text-align:right;">
+                    <span id="progValue" style="font-weight:700; color: var(--secondary); font-size:1.5rem;">0%</span>
+                    <button id="btnCertFinal" class="btn-action hidden" style="width:auto; border-radius:5px; margin-left:15px;" onclick="showCertFinal()"><i class="fas fa-award"></i> EMITIR CERTIFICADO</button>
+                </div>
+            </div>
+            <div class="progress-container">
+                <div class="progress-bar" id="mainProg"></div>
+            </div>
+
+            <div class="grid-modules" id="modulesGrid">
+                </div>
+        </section>
+
+        <section id="guidelinesSection" class="hidden">
+            <div class="text-section">
+                <h2><i class="fas fa-book-open"></i> Orientações Gerais da Plataforma</h2>
+                
+                <div class="access-info" style="margin-top: 1.5rem;">
+                    <h3 style="margin-top:0;"><i class="fas fa-info-circle"></i> Acesso à Plataforma Saber Senac</h3>
+                    <p><strong>Usuário:</strong> Seu número de CPF (apenas números, sem pontos e traços).</p>
+                    <p><strong>Senha:</strong> <code>AcessoMinas01@</code> (senha padrão inicial) ou sua senha previamente cadastrada.</p>
+                    <p style="margin-bottom:0; font-size: 0.9rem;">
+                        <em>Dificuldades de acesso?</em> Entre em contato com <strong>Agnes Manetta Moura Campos</strong> via e-mail: 
+                        <a href="mailto:Agnes.Campos@mg.senac.br">Agnes.Campos@mg.senac.br</a>
+                    </p>
+                </div>
+
+                <h3 style="color: var(--primary); margin-top: 2rem;">Como realizar sua Trilha:</h3>
+                <ul style="line-height: 1.8;">
+                    <li><strong>Passo 1:</strong> Na aba "Minha Trilha", acesse os ciclos mapeados para o seu desenvolvimento.</li>
+                    <li><strong>Passo 2:</strong> Ao clicar em "Iniciar Estudos", você verá a lista de cursos de cada ciclo.</li>
+                    <li><strong>Passo 3:</strong> Clique no nome do curso desejado. O título será copiado automaticamente e a página do Saber Senac será aberta. Basta colar o nome na barra de pesquisa do portal.</li>
+                    <li><strong>Passo 4:</strong> Após finalizar os estudos no Saber Senac, retorne a esta plataforma, realize a Atividade Prática offline sugerida e responda ao Quiz de Validação para registrar seu progresso.</li>
+                    <li><strong>Passo 5:</strong> Ao atingir 100% de progresso, o botão para emissão do seu Certificado será liberado no topo do seu Dashboard.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="toolsSection" class="hidden">
+            <div class="text-section">
+                <h2><i class="fas fa-toolbox"></i> Ferramentas de Suporte ao Estudo</h2>
+                <p>O investimento de tempo estimado é de 2,5 a 3 horas semanais. Utilize as ferramentas abaixo para organizar sua rotina sem comprometer a operação logística.</p>
+                
+                <div class="tools-grid">
+                    <div class="tool-card">
+                        <h3><i class="far fa-calendar-alt"></i> Agendar Estudos</h3>
+                        <p style="font-size: 0.9rem; color: #555;">Bloqueie um tempo na sua agenda corporativa ou pessoal para focar no seu autodesenvolvimento.</p>
+                        <div style="margin-top: 15px;">
+                            <button class="btn-calendar google" onclick="scheduleCalendar('google')"><i class="fab fa-google"></i> Google Calendar</button>
+                            <button class="btn-calendar outlook" onclick="scheduleCalendar('outlook')"><i class="fab fa-microsoft"></i> Outlook</button>
+                        </div>
+                    </div>
+
+                    <div class="tool-card">
+                        <h3><i class="fas fa-stopwatch"></i> Timer Pomodoro</h3>
+                        <p style="font-size: 0.9rem; color: #555;">Mantenha o foco absoluto. 25 minutos de estudo concentrado melhoram a absorção do conteúdo.</p>
+                        <div class="pomodoro-container">
+                            <div id="timer">25:00</div>
+                            <div class="pomo-btns">
+                                <button onclick="toggleTimer()" id="pomoBtn" title="Iniciar/Pausar"><i class="fas fa-play"></i></button>
+                                <button onclick="resetTimer()" title="Reiniciar"><i class="fas fa-undo"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="modMateria" class="modal">
+        <div class="modal-content">
+            <span onclick="closeModal('modMateria')" style="position:absolute; top:20px; right:25px; cursor:pointer; font-size:1.5rem; color:var(--text);"><i class="fas fa-times"></i></span>
+            <div id="modInterno"></div>
+        </div>
+    </div>
+
+    <div id="reportLoginModal" class="modal">
+        <div class="modal-content modal-small">
+            <span onclick="closeModal('reportLoginModal')" style="position:absolute; top:15px; right:20px; cursor:pointer; font-size:1.5rem;"><i class="fas fa-times"></i></span>
+            <i class="fas fa-lock fa-3x" style="color: var(--secondary); margin-bottom: 1rem;"></i>
+            <h2 style="color: var(--primary); margin-top:0;">Acesso GSUP</h2>
+            <p style="font-size: 0.9rem;">Área exclusiva para Gestão de Suprimentos solicitar dados de progresso.</p>
+            <input type="password" id="reportPassInput" placeholder="Senha de acesso...">
+            <button class="btn-action" onclick="verifyReportPassword()">AUTENTICAR</button>
+        </div>
+    </div>
+
+    <div id="reportConfigModal" class="modal">
+        <div class="modal-content modal-small">
+            <span onclick="closeModal('reportConfigModal')" style="position:absolute; top:15px; right:20px; cursor:pointer; font-size:1.5rem;"><i class="fas fa-times"></i></span>
+            <i class="fas fa-envelope-open-text fa-3x" style="color: var(--primary); margin-bottom: 1rem;"></i>
+            <h2 style="color: var(--primary); margin-top:0;">Solicitar Report</h2>
+            <p style="font-size: 0.9rem; margin-bottom: 1rem;">Selecione o período de análise desejado. O Outlook será aberto com uma solicitação pré-formatada para a equipe IEC.</p>
+            
+            <div style="text-align: left;">
+                <label for="reportPeriodo" style="font-weight: bold; font-size: 0.9rem;">Período/Ciclo de Análise:</label>
+                <select id="reportPeriodo">
+                    <option value="Visão Geral (Todos os Ciclos)">Visão Geral (Todos os Ciclos)</option>
+                    <option value="Apenas Ciclo 1 (Março/Abril)">Apenas Ciclo 1 (Março/Abril)</option>
+                    <option value="Apenas Ciclo 2 (Abril/Maio)">Apenas Ciclo 2 (Abril/Maio)</option>
+                    <option value="Apenas Ciclo 3 (Maio)">Apenas Ciclo 3 (Maio)</option>
+                </select>
+            </div>
+            
+            <button class="btn-action" style="background: #0078d4; margin-top: 15px;" onclick="generateReportEmail()">
+                <i class="fab fa-microsoft"></i> ABRIR OUTLOOK
+            </button>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Senac em Minas. Todos os direitos reservados.</p>
+        <p style="font-size: 0.85rem; margin-top: 10px;">
+            Desenvolvido por Bruno Silva | Dúvidas: 
+            <a href="mailto:bruno.paulo@mg.senac.br"><i class="fas fa-envelope"></i> bruno.paulo@mg.senac.br</a> ou via Microsoft Teams.
+        </p>
+    </footer>
+
+    <div vw class="enabled">
+        <div vw-access-button class="active"></div>
+        <div vw-plugin-wrapper>
+            <div class="vw-plugin-top-wrapper"></div>
+        </div>
+    </div>
+    <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+    <script>new window.VLibras.Widget('https://vlibras.gov.br/app');</script>
+
+    <script>
+        // --- ACESSIBILIDADE ---
+        let currentFontSize = 16;
+        function changeFontSize(step) {
+            currentFontSize += step * 2;
+            if (currentFontSize < 12) currentFontSize = 12;
+            if (currentFontSize > 26) currentFontSize = 26;
+            document.documentElement.style.setProperty('--font-size-base', currentFontSize + 'px');
+        }
+
+        function toggleContrast() {
+            document.body.classList.toggle('high-contrast');
+            document.getElementById('btnContrast').classList.toggle('active');
+        }
+
+        function toggleDyslexia() {
+            document.body.classList.toggle('dyslexia-font');
+            document.getElementById('btnDyslexia').classList.toggle('active');
+        }
+
+        // --- Leitura em Voz Alta (TTS) ---
+        let ttsActive = false;
+        let speechTimeout;
+
+        function toggleSpeech() {
+            ttsActive = !ttsActive;
+            const btn = document.getElementById('btnSpeech');
+            if(ttsActive) {
+                btn.classList.add('active');
+                window.speechSynthesis.cancel();
+                let startMsg = new SpeechSynthesisUtterance("Modo de Leitura ativado.");
+                startMsg.lang = 'pt-BR';
+                window.speechSynthesis.speak(startMsg);
+            } else {
+                btn.classList.remove('active');
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        document.addEventListener('mouseover', function(e) {
+            if(!ttsActive) return;
+            const tag = e.target.tagName.toLowerCase();
+            const validTags = ['h1','h2','h3','h4','p','span','a','button','li','strong', 'label'];
+            
+            if(validTags.includes(tag)) {
+                let text = e.target.innerText || e.target.textContent;
+                if(text && text.trim().length > 0 && text.length < 300) {
+                    clearTimeout(speechTimeout);
+                    speechTimeout = setTimeout(() => {
+                        window.speechSynthesis.cancel();
+                        let utterance = new SpeechSynthesisUtterance(text);
+                        utterance.lang = 'pt-BR';
+                        utterance.rate = 1.1;
+                        window.speechSynthesis.speak(utterance);
+                    }, 500); 
+                }
+            }
+        });
+
+        document.addEventListener('mouseout', function(e) {
+            if(ttsActive) {
+                clearTimeout(speechTimeout);
+                window.speechSynthesis.cancel();
+            }
+        });
+
+
+        // --- COPIAR E REDIRECIONAR SABER SENAC ---
+        function copyAndGo(cursoName) {
+            const tempInput = document.createElement("textarea");
+            tempInput.value = cursoName;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+
+            alert("NOME DO CURSO COPIADO: '" + cursoName + "'\n\nVocê será redirecionado para o Saber Senac. Após o login, cole o nome na barra de pesquisa.");
+            window.open('https://saber.senac.br/login/index.php', '_blank');
+        }
+
+        // --- CALENDÁRIO ---
+        function scheduleCalendar(provider) {
+            const title = encodeURIComponent("Estudo: Desenvolvimento Auxiliar de Compras e Estoque");
+            const details = encodeURIComponent("Tempo reservado para dedicação aos ciclos e atividades práticas da Trilha de Formação.");
+            
+            if(provider === 'google') {
+                window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}`, '_blank');
+            } else if(provider === 'outlook') {
+                window.open(`https://outlook.live.com/calendar/0/deeplink/compose?subject=${title}&body=${details}`, '_blank');
+            }
+        }
+
+
+        // --- DADOS E MAPPING (AUXILIAR DE COMPRAS E ESTOQUE) ---
+        const MAPPING = [
+            {
+                pilar: "Base Institucional e Eficiência Digital",
+                titulo: "Ciclo 1 (16/03 a 10/04)",
+                cursos: [
+                    "Conhecendo o Senac", 
+                    "Contribuição Compulsória: Distribuição e Aplicação dos Recursos", 
+                    "Gestão do Tempo", 
+                    "Do Prompt à Prática: Domine o Copilot Chat",
+                    "Visão Sistêmica"
+                ],
+                pratica: "Acesse o Saber Senac e inicie o curso Conhecendo o Senac. Em seguida, utilize o Copilot Chat para organizar e categorizar e-mails de fornecedores da sua última semana.",
+                quiz: { q: "De acordo com o Ciclo 1, qual a principal função abordada no uso da Inteligência Artificial (Copilot)?", options: ["Substituir o trabalho manual de estocagem.", "Otimizar e-mails com fornecedores e registros diários.", "Realizar compras automáticas sem supervisão."], ans: 1 },
+                key: "SUP-CICLO1-26", icon: "fa-laptop-code"
+            },
+            {
+                pilar: "Complexidade Operacional e Resp. Social",
+                titulo: "Ciclo 2 (13/04 a 08/05)",
+                cursos: [
+                    "PSG 1: Criação e Operacionalização do Programa", 
+                    "PSG 2: Cumprimento do Programa", 
+                    "Complexidade e Solução de Problemas"
+                ],
+                pratica: "Revise mentalmente as diretrizes do Programa Senac de Gratuidade (PSG) e identifique um possível gargalo no controle de materiais voltado para essas turmas.",
+                quiz: { q: "Qual é o principal objetivo dos cursos sobre o PSG neste ciclo?", options: ["Exclusivamente ensinar a vender mais cursos.", "Compreender regras e cumprimento de normativas de gratuidade.", "Reduzir o quadro de funcionários."], ans: 1 },
+                key: "SUP-CICLO2-26", icon: "fa-project-diagram"
+            },
+            {
+                pilar: "Relações Humanas e Clima Organizacional",
+                titulo: "Ciclo 3 (11/05 a 29/05)",
+                cursos: [
+                    "Inteligência Emocional", 
+                    "Empatia: Como Construir Conexões Fortes", 
+                    "Comunicação Não Violenta", 
+                    "Gestão de Conflitos"
+                ],
+                pratica: "Redija o rascunho de um e-mail para mediar um atraso com um fornecedor, aplicando as 4 etapas da Comunicação Não Violenta (Observação, Sentimento, Necessidade e Pedido).",
+                quiz: { q: "No contexto de suprimentos, a Gestão de Conflitos (Ciclo 3) é fundamental para:", options: ["Evitar contato com outras áreas do Senac.", "Mediar divergências entre orçamentos e necessidades.", "Aprovar compras sem cotação."], ans: 1 },
+                key: "SUP-CICLO3-26", icon: "fa-people-arrows"
+            }
+        ];
+
+        let currentPath = [];
+        let completed = [];
+        let timer;
+        let timeLeft = 1500;
+
+        // Inicia automaticamente o dashboard
+        window.onload = () => {
+            currentPath = MAPPING;
+            renderModules();
+            updateProgress();
+        };
+
+        // --- NAVEGAÇÃO ---
+        function showSection(id) {
+            document.querySelectorAll('.main-content > section').forEach(s => s.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        // --- RENDER MÓDULOS ---
+        function renderModules() {
+            const grid = document.getElementById('modulesGrid');
+            grid.innerHTML = '';
+            currentPath.forEach((m, i) => {
+                const isDone = completed.includes(i);
+                grid.innerHTML += `
+                    <div class="module-card">
+                        <div class="mod-img" style="background: ${isDone ? 'var(--success)' : 'var(--primary)'}">
+                            <i class="fas ${m.icon}"></i>
+                        </div>
+                        <div class="mod-content">
+                            <span style="font-size: 0.65rem; font-weight:700; color:var(--secondary)">${m.pilar}</span>
+                            <h3>${m.titulo}</h3>
+                            <p>${m.cursos.length} Soluções Educacionais mapeadas.</p>
+                        </div>
+                        <button class="btn-action" style="${isDone ? 'background:var(--success)' : ''}" onclick="openModule(${i})">${isDone ? '<i class="fas fa-check"></i> REVISAR CICLO' : 'INICIAR ESTUDOS'}</button>
+                    </div>
+                `;
+            });
+        }
+
+        function openModule(idx) {
+            const m = currentPath[idx];
+            let html = `
+                <div class="dash-header" style="margin-bottom: 1rem;">
+                    <h2 style="color:var(--primary); margin:0;">${m.titulo}</h2>
+                    <span style="background:var(--secondary); color:#000; padding:5px 10px; border-radius:5px; font-size:0.8rem; font-weight:bold;">${m.pilar}</span>
+                </div>
+                <hr style="margin: 1rem 0 2rem 0; border:0; border-top:1px solid #ddd;">
+                
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                    <div>
+                        <h4 style="margin-top:0;"><i class="fas fa-search"></i> Cursos para Pesquisa no Saber</h4>
+                        <p style="font-size:0.85rem; color:#666; margin-bottom:15px;">Clique no curso para copiar o título e abrir a página de login automaticamente.</p>
+                        <div style="display:flex; flex-direction:column;">
+                            ${m.cursos.map(c => `
+                                <a href="javascript:void(0)" class="course-link" onclick="copyAndGo('${c}')">
+                                    <i class="fas fa-external-link-square-alt" style="margin-right:8px; color:var(--secondary);"></i> ${c}
+                                </a>
+                            `).join('')}
+                        </div>
+                        
+                        <div class="practice-box">
+                            <h4 style="margin:0;"><i class="fas fa-screwdriver-wrench"></i> ATIVIDADE PRÁTICA (OFFLINE)</h4>
+                            <p style="font-size:0.85rem; margin-top:5px; margin-bottom:0;">${m.pratica}</p>
+                        </div>
+                    </div>
+                    
+                    <div id="quizArea" style="background: var(--bg); padding: 1.5rem; border-radius: 10px;">
+                        <h4 style="margin-top:0;"><i class="fas fa-check-double"></i> Quiz de Validação</h4>
+                        <p style="font-size:0.9rem;">${m.quiz.q}</p>
+                        ${m.quiz.options.map((o, oi) => `
+                            <div class="quiz-option" onclick="selectQuiz(${idx}, ${oi}, this)">${o}</div>
+                        `).join('')}
+                        <button class="btn-action" style="border-radius:8px; margin-top:15px;" onclick="validateQuiz(${idx})">VALIDAR COMPETÊNCIA</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modInterno').innerHTML = html;
+            document.getElementById('modMateria').style.display = 'flex';
+        }
+
+        // --- LÓGICA QUIZ ---
+        let selectedAns = null;
+        function selectQuiz(mIdx, oIdx, el) {
+            document.querySelectorAll('.quiz-option').forEach(opt => opt.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedAns = oIdx;
+        }
+
+        function validateQuiz(idx) {
+            if(selectedAns === null) return alert("Selecione uma resposta antes de validar!");
+            if(selectedAns === currentPath[idx].quiz.ans) {
+                alert("Excelente! Ciclo concluído e competência validada com sucesso.");
+                if(!completed.includes(idx)) completed.push(idx);
+                closeModal('modMateria');
+                renderModules();
+                updateProgress();
+            } else {
+                alert("Resposta incorreta. Tente analisar o conteúdo novamente.");
+            }
+            selectedAns = null;
+        }
+
+        function updateProgress() {
+            const perc = Math.round((completed.length / currentPath.length) * 100);
+            document.getElementById('mainProg').style.width = perc + "%";
+            document.getElementById('progValue').innerText = perc + "%";
+            if(perc === 100) document.getElementById('btnCertFinal').classList.remove('hidden');
+        }
+
+        // --- POMODORO ---
+        function toggleTimer() {
+            if(timer) {
+                clearInterval(timer);
+                timer = null;
+                document.getElementById('pomoBtn').innerHTML = '<i class="fas fa-play"></i>';
+            } else {
+                timer = setInterval(() => {
+                    timeLeft--;
+                    updateTimerDisplay();
+                    if(timeLeft <= 0) {
+                        clearInterval(timer);
+                        alert("Ciclo Pomodoro concluído! Hora de uma pausa de 5 minutos.");
+                        resetTimer();
+                    }
+                }, 1000);
+                document.getElementById('pomoBtn').innerHTML = '<i class="fas fa-pause"></i>';
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timer);
+            timer = null;
+            timeLeft = 1500;
+            updateTimerDisplay();
+            document.getElementById('pomoBtn').innerHTML = '<i class="fas fa-play"></i>';
+        }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(timeLeft / 60);
+            const s = timeLeft % 60;
+            document.getElementById('timer').innerText = `${m}:${s < 10 ? '0'+s : s}`;
+        }
+
+        // --- SISTEMA DE GESTÃO (REPORT GSUP) ---
+        function showReportLogin() {
+            document.getElementById('reportPassInput').value = '';
+            document.getElementById('reportLoginModal').style.display = 'flex';
+        }
+
+        function verifyReportPassword() {
+            const pass = document.getElementById('reportPassInput').value;
+            if(pass === "Suprimentos@2026") {
+                closeModal('reportLoginModal');
+                document.getElementById('reportConfigModal').style.display = 'flex';
+            } else {
+                alert("Senha Incorreta! Acesso restrito à gestão.");
+            }
+        }
+
+        function generateReportEmail() {
+            const periodo = document.getElementById('reportPeriodo').value;
+            const destinatarios = "Bruno.Paulo@mg.senac.br;Agnes.Campos@mg.senac.br;coordenacaoiec@mg.senac.br";
+            const assunto = encodeURIComponent("Solicitação de Report de Progresso - Auxiliares Administrativos (Suprimentos)");
+            const corpo = encodeURIComponent(`Olá Equipe IEC,\n\nSolicito, por gentileza, o report atualizado de progresso da trilha de aprendizagem dos Auxiliares Administrativos de Compras e Estoque.\n\nPeríodo/Ciclo de Análise: ${periodo}\n\nAtenciosamente,\nGestão de Suprimentos (GSUP)`);
+            
+            window.location.href = `mailto:${destinatarios}?subject=${assunto}&body=${corpo}`;
+            closeModal('reportConfigModal');
+        }
+
+        // --- EMISSÃO DE CERTIFICADO ---
+        async function showCertFinal() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('l', 'mm', 'a4');
+            const name = prompt("Confirme seu nome completo para a emissão do certificado:");
+            if(!name) return;
+
+            doc.setFillColor(0, 69, 135);
+            doc.rect(0, 0, 297, 40, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(22);
+            doc.text("CERTIFICADO DE DESENVOLVIMENTO", 148, 25, null, null, "center");
+
+            doc.setTextColor(40, 40, 40);
+            doc.setFontSize(16);
+            doc.text("Conferimos a", 148, 70, null, null, "center");
+            doc.setFontSize(28);
+            doc.setTextColor(246, 141, 46);
+            doc.text(name.toUpperCase(), 148, 85, null, null, "center");
+
+            doc.setTextColor(40, 40, 40);
+            doc.setFontSize(14);
+            doc.text("Pela conclusão do Programa de Desenvolvimento: Auxiliar de Compras e Estoque - 2026", 148, 110, null, null, "center");
+            doc.text("Carga Horária Estimada: 30.5 horas de soluções educacionais integradas.", 148, 120, null, null, "center");
+
+            doc.setDrawColor(200, 200, 200);
+            doc.line(50, 160, 247, 160);
+            doc.setFontSize(8);
+            const keys = currentPath.map(p => p.key).join(' | ');
+            doc.text("Autenticidade das Competências validadas: " + keys, 148, 165, null, null, "center");
+
+            doc.save(`Certificado_Senac_2026_${name.replace(/\s+/g, '_')}.pdf`);
+        }
+
+        // --- GESTÃO DE MODAIS ---
+        function closeModal(modalId) { 
+            document.getElementById(modalId).style.display = 'none'; 
+        }
+    </script>
+</body>
+</html>
